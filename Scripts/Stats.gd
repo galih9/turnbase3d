@@ -32,7 +32,7 @@ func is_alive() -> bool:
 
 ## Take damage and return actual damage taken
 func take_damage(amount: int) -> int:
-	var damage = max(0, amount - def / 2) # Simple damage reduction
+	var damage = max(0, amount - int(def / 2.0)) # Simple damage reduction
 	hp = max(0, hp - damage)
 	hp_changed.emit(hp, max_hp)
 	
@@ -64,14 +64,15 @@ func tick_status_effects() -> Array[Dictionary]:
 	for effect in status_effects.keys():
 		match effect:
 			"poison":
-				var damage = take_damage(max_hp / 10) # 10% max HP poison damage
+				var damage = take_damage(int(max_hp / 10.0)) # 10% max HP poison damage
 				results.append({"effect": "poison", "damage": damage})
 			"burn":
-				var damage = take_damage(max_hp / 8) # 12.5% max HP burn damage
+				var damage = take_damage(int(max_hp / 8.0)) # 12.5% max HP burn damage
 				results.append({"effect": "burn", "damage": damage})
 			"regen":
-				heal(max_hp / 10) # 10% max HP regen
-				results.append({"effect": "regen", "heal": max_hp / 10})
+				var heal_amount = int(max_hp / 10.0)
+				heal(heal_amount) # 10% max HP regen
+				results.append({"effect": "regen", "heal": heal_amount})
 		
 		# Decrease duration
 		status_effects[effect] -= 1

@@ -304,7 +304,7 @@ func calculate_damage(attacker: Character, target: Character) -> int:
 	var defense = target.stats.def
 	
 	# Simple formula: ATK - DEF/2, with random variance
-	var damage = max(1, base_damage - defense / 2)
+	var damage = max(1, base_damage - int(defense / 2.0))
 	damage += randi() % 5 # Random 0-4 bonus
 	
 	return damage
