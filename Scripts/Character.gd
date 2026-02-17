@@ -26,8 +26,6 @@ signal animation_finished(animation_name: String)
 func _ready() -> void:
 	# Connect stats signals if stats exist
 	if stats:
-		stats.defeated.connect(_on_defeated)
-		stats.hp_changed.connect(_on_hp_changed)
 		_update_hp_bar()
 	
 	# Update name label
@@ -41,7 +39,6 @@ func initialize(stats_resource: Stats, char_name: String, is_player: bool) -> vo
 	is_player_controlled = is_player
 	
 	if stats:
-		stats.defeated.connect(_on_defeated)
 		stats.hp_changed.connect(_on_hp_changed)
 	
 	# Update UI

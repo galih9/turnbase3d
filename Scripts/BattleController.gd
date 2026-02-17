@@ -93,23 +93,23 @@ func change_state(new_state: BattleState) -> void:
 	# Execute state logic
 	match current_state:
 		BattleState.INTRO:
-			await _intro_state()
+			_intro_state()
 		BattleState.SPAWN:
-			await _spawn_state()
+			_spawn_state()
 		BattleState.TURN_START:
-			await _turn_start_state()
+			_turn_start_state()
 		BattleState.ACTION_SELECTION:
-			await _action_selection_state()
+			_action_selection_state()
 		BattleState.TARGET_SELECTION:
-			await _target_selection_state()
+			_target_selection_state()
 		BattleState.ACTION_EXECUTION:
-			await _action_execution_state()
+			_action_execution_state()
 		BattleState.POST_ACTION:
-			await _post_action_state()
+			_post_action_state()
 		BattleState.CHECK_VICTORY:
-			await _check_victory_state()
+			_check_victory_state()
 		BattleState.END_BATTLE:
-			await _end_battle_state()
+			_end_battle_state()
 
 ## INTRO state - Play intro camera animation
 func _intro_state() -> void:
@@ -118,7 +118,7 @@ func _intro_state() -> void:
 	# Move camera to wide view of battlefield
 	var wide_marker = team_a.get_team_marker("WideMarker")
 	if wide_marker:
-		await camera_rig.move_to_marker(wide_marker, 2.0)
+		camera_rig.move_to_marker(wide_marker, 2.0)
 	
 	await get_tree().create_timer(1.0).timeout
 	change_state(BattleState.SPAWN)
@@ -151,7 +151,7 @@ func _turn_start_state() -> void:
 	# Focus camera on current character
 	var idle_marker = current_character.get_camera_marker("IdleMarker")
 	if idle_marker:
-		await camera_rig.move_to_marker(idle_marker, 1.0)
+		camera_rig.move_to_marker(idle_marker, 1.0)
 	
 	# Play idle animation
 	current_character.play_animation("idle")
@@ -237,7 +237,7 @@ func _post_action_state() -> void:
 				# Focus camera on affected character
 				var hurt_marker = character.get_camera_marker("HurtMarker")
 				if hurt_marker:
-					await camera_rig.move_to_marker(hurt_marker, 0.5)
+					camera_rig.move_to_marker(hurt_marker, 0.5)
 				
 				await get_tree().create_timer(0.8).timeout
 	
@@ -272,7 +272,7 @@ func _end_battle_state() -> void:
 	# Focus on winning team
 	var victory_marker = winning_team.get_team_marker("VictoryMarker")
 	if victory_marker:
-		await camera_rig.move_to_marker(victory_marker, 2.0)
+		camera_rig.move_to_marker(victory_marker, 2.0)
 	
 	# Play victory animations
 	for character in winning_team.get_alive_members():
@@ -314,7 +314,7 @@ func _execute_attack() -> void:
 	# Move camera to attacker
 	var attack_marker = current_character.get_camera_marker("AttackMarker")
 	if attack_marker:
-		await camera_rig.move_to_marker(attack_marker, 0.8)
+		camera_rig.move_to_marker(attack_marker, 0.8)
 	
 	# Play attack animation
 	current_character.play_animation("attack")
@@ -323,7 +323,7 @@ func _execute_attack() -> void:
 	# Move camera to target
 	var hurt_marker = selected_target.get_camera_marker("HurtMarker")
 	if hurt_marker:
-		await camera_rig.move_to_marker(hurt_marker, 0.6)
+		camera_rig.move_to_marker(hurt_marker, 0.6)
 	
 	# Calculate and apply damage
 	var damage = calculate_damage(current_character, selected_target)

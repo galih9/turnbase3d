@@ -1,63 +1,62 @@
-[gd_scene load_steps=3 format=3 uid="uid://cskj3r4mn8xfg"]
+[gd_scene format=3 uid="uid://cskj3r4mn8xfg"]
 
-[ext_resource type="Script" path="res://Scripts/Character.gd" id="1_character"]
+[ext_resource type="Script" uid="uid://34dx8mvd8fsg" path="res://Scripts/Character.gd" id="1_character"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.8, 0.8, 0.8, 1)
 
-[node name="Character" type="Node3D"]
+[node name="Character" type="Node3D" unique_id=719691523]
 script = ExtResource("1_character")
 
-[node name="Model" type="Node3D" parent="."]
+[node name="Model" type="Node3D" parent="." unique_id=986915968]
 
-[node name="Placeholder" type="CSGBox3D" parent="Model"]
+[node name="Placeholder" type="CSGBox3D" parent="Model" unique_id=1064977564]
 transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 1, 0)
-material = SubResource("StandardMaterial3D_1")
 size = Vector3(1, 2, 1)
+material = SubResource("StandardMaterial3D_1")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1840312481]
 
-[node name="HPBarContainer" type="Node3D" parent="."]
+[node name="HPBarContainer" type="Node3D" parent="." unique_id=140582534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 
-[node name="NameLabel" type="Label3D" parent="HPBarContainer"]
+[node name="NameLabel" type="Label3D" parent="HPBarContainer" unique_id=2011170864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-pixel_size = 0.005
 billboard = 1
 text = "Character"
-font_size = 32
 outline_size = 8
 
-[node name="HPLabel" type="Label3D" parent="HPBarContainer"]
-pixel_size = 0.005
+[node name="HPLabel" type="Label3D" parent="HPBarContainer" unique_id=167803427]
 billboard = 1
 text = "100/100"
 font_size = 24
 outline_size = 6
 
-[node name="HPBarBack" type="CSGBox3D" parent="HPBarContainer"]
+[node name="HPBarBack" type="CSGBox3D" parent="HPBarContainer" unique_id=1202175440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 size = Vector3(1, 0.1, 0.01)
 material = SubResource("StandardMaterial3D_1")
 
-[node name="HPBarFill" type="CSGBox3D" parent="HPBarContainer/HPBarBack"]
+[node name="HPBarFill" type="CSGBox3D" parent="HPBarContainer/HPBarBack" unique_id=736206267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
 size = Vector3(1, 0.12, 0.01)
 
-[node name="CameraMarkers" type="Node3D" parent="."]
+[node name="CameraMarkers" type="Node3D" parent="." unique_id=1514576038]
 
-[node name="IdleMarker" type="Marker3D" parent="CameraMarkers"]
+[node name="IdleMarker" type="Marker3D" parent="CameraMarkers" unique_id=1697935718]
 transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 3, 5)
 gizmo_extents = 0.5
 
-[node name="AttackMarker" type="Marker3D" parent="CameraMarkers"]
+[node name="AttackMarker" type="Marker3D" parent="CameraMarkers" unique_id=11878014]
 transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 1.5, 2, 4)
 gizmo_extents = 0.5
 
-[node name="SkillMarker" type="Marker3D" parent="CameraMarkers"]
+[node name="SkillMarker" type="Marker3D" parent="CameraMarkers" unique_id=1393171941]
 transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, -1.5, 2.5, 4.5)
 gizmo_extents = 0.5
 
-[node name="HurtMarker" type="Marker3D" parent="CameraMarkers"]
+[node name="HurtMarker" type="Marker3D" parent="CameraMarkers" unique_id=2109225405]
 transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.5, 3)
 gizmo_extents = 0.5
+
+[connection signal="defeated" from="." to="." method="_on_defeated"]

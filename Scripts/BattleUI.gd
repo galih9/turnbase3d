@@ -4,6 +4,8 @@ extends CanvasLayer
 ## Handles action menu and target selection display
 
 signal action_selected(action_name: String)
+signal target_confirmed(target: Character)
+signal target_cycled(direction: int)
 
 # UI Elements
 @onready var action_menu: VBoxContainer = $ActionMenu
