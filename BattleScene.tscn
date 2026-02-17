@@ -1,0 +1,96 @@
+[gd_scene load_steps=6 format=3 uid="uid://bym8a27846vqi"]
+
+[ext_resource type="PackedScene" uid="uid://cn4fljqy4gfuu" path="res://Scenes/CameraRig.tscn" id="1_camerarig"]
+[ext_resource type="PackedScene" uid="uid://bh6dl8qv1y0nu" path="res://Scenes/Team.tscn" id="2_team"]
+[ext_resource type="Script" path="res://Scripts/BattleController.gd" id="3_controller"]
+[ext_resource type="Script" path="res://Scripts/BattleUI.gd" id="4_ui"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.3, 0.4, 0.6, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+
+[node name="BattleScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, -0.75, 0.433013, 0, 10, 0)
+shadow_enabled = true
+
+[node name="BattleController" type="Node" parent="."]
+script = ExtResource("3_controller")
+
+[node name="CameraRig" parent="." instance=ExtResource("1_camerarig")]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 5, 12)
+
+[node name="TeamA" parent="." instance=ExtResource("2_team")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, -5)
+team_name = "Player Team"
+is_player_team = true
+
+[node name="TeamB" parent="." instance=ExtResource("2_team")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+team_name = "Enemy Team"
+is_player_team = false
+
+[node name="IdleTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[node name="BattleUI" type="CanvasLayer" parent="."]
+script = ExtResource("4_ui")
+
+[node name="ActionMenu" type="VBoxContainer" parent="BattleUI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -180.0
+offset_right = 100.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="AttackButton" type="Button" parent="BattleUI/ActionMenu"]
+layout_mode = 2
+text = "Attack"
+
+[node name="SkillButton" type="Button" parent="BattleUI/ActionMenu"]
+layout_mode = 2
+text = "Skill"
+
+[node name="GuardButton" type="Button" parent="BattleUI/ActionMenu"]
+layout_mode = 2
+text = "Guard"
+
+[node name="ItemButton" type="Button" parent="BattleUI/ActionMenu"]
+layout_mode = 2
+text = "Item"
+
+[node name="InfoLabel" type="Label" parent="BattleUI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 20.0
+offset_right = 100.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 24
+text = "Battle Start!"
+horizontal_alignment = 1
+
+[node name="TargetMarker3D" type="Node3D" parent="BattleUI"]
+
+[node name="Indicator" type="CSGSphere3D" parent="BattleUI/TargetMarker3D"]
+transform = Transform3D(0.3, 0, 0, 0, 0.1, 0, 0, 0, 0.3, 0, 0, 0)
+material_override = null
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(30, 1, 20)
