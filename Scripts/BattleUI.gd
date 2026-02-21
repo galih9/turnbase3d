@@ -16,6 +16,7 @@ signal target_cycled(direction: int)
 
 @onready var target_marker_3d: Node3D = $TargetMarker3D
 @onready var info_label: Label = $InfoLabel
+@onready var turn_announcer: Label = $TurnAnnouncerLabel if has_node("TurnAnnouncerLabel") else null
 
 var current_character: Character = null
 
@@ -70,3 +71,28 @@ func _on_guard_pressed() -> void:
 
 func _on_item_pressed() -> void:
 	action_selected.emit("Item")
+
+## Announce whose turn it is using the TurnAnnouncerLabel
+func announce_turn(is_player: bool) -> void:
+	if not turn_announcer:
+		return
+		
+	if is_player:
+		turn_announcer.text = "Player's Turn"
+		turn_announcer.modulate = Color(0.2, 0.6, 1.0) # Blue
+	else:
+		turn_announcer.text = "Enemy's Turn"
+		turn_announcer.modulate = Color(1.0, 0.2, 0.2) # Red
+		
+	turn_announcer.visible = true
+	turn_announcer.scale = Vector2(0.3, 0.3)
+	turn_announcer.pivot_offset = turn_announcer.size / 2
+	
+	var tween = create_tween()
+	tween.tween_property(turn_announcer, "scale", Vector2(1.2, 1.2), 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tween.tween_interval(1.0)
+	tween.tween_property(turn_announcer, "modulate:a", 0.0, 0.3)
+	
+	await tween.finished
+	turn_announcer.visible = false
+	turn_announcer.modulate.a = 1.0 # Reset alpha

@@ -8,7 +8,6 @@ signal defeated
 signal animation_finished(animation_name: String)
 
 # References
-@onready var model: Node3D = $Model
 @onready var animation_player: AnimationPlayer = $AnimationPlayer if has_node("AnimationPlayer") else null
 @onready var camera_markers: Node3D = $CameraMarkers
 
@@ -62,7 +61,14 @@ func play_animation(anim_name: String) -> void:
 func get_camera_marker(marker_name: String) -> Marker3D:
 	var marker_path = "CameraMarkers/" + marker_name
 	if has_node(marker_path):
-		return get_node(marker_path) as Marker3D
+		var target_marker = get_node(marker_path) as Marker3D
+		
+		# Select a random child marker if available, except for IdleMarker
+		if target_marker.get_child_count() > 0 and marker_name != "IdleMarker" and marker_name != "TargetMarker":
+			var random_index = randi() % target_marker.get_child_count()
+			return target_marker.get_child(random_index) as Marker3D
+			
+		return target_marker
 	else:
 		push_warning("Character '%s' missing camera marker: %s" % [character_name, marker_name])
 		return null

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bh6dl8qv1y0nu" path="res://Scenes/Team.tscn" id="2_team"]
 [ext_resource type="Script" uid="uid://bru0r6talaqi4" path="res://Scripts/BattleController.gd" id="3_controller"]
 [ext_resource type="Script" uid="uid://b2g0a6tor0ppn" path="res://Scripts/BattleUI.gd" id="4_ui"]
+[ext_resource type="PackedScene" path="res://Scenes/PauseMenu.tscn" id="5_pause"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -84,6 +85,26 @@ theme_override_font_sizes/font_size = 24
 text = "Battle Start!"
 horizontal_alignment = 1
 
+[node name="TurnAnnouncerLabel" type="Label" parent="BattleUI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -100.0
+offset_right = 200.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+text = "Player's Turn"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
 [node name="TargetMarker3D" type="Node3D" parent="BattleUI" unique_id=787065265]
 
 [node name="Indicator" type="CSGSphere3D" parent="BattleUI/TargetMarker3D" unique_id=645161933]
@@ -92,3 +113,5 @@ transform = Transform3D(0.3, 0, 0, 0, 0.1, 0, 0, 0, 0.3, 0, 0, 0)
 [node name="Floor" type="CSGBox3D" parent="." unique_id=1832925370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 size = Vector3(30, 1, 20)
+
+[node name="PauseMenu" parent="." instance=ExtResource("5_pause")]

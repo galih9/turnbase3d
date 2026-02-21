@@ -55,9 +55,9 @@ func _ready() -> void:
 	team_a.team_defeated.connect(_on_team_defeated.bind(team_a))
 	team_b.team_defeated.connect(_on_team_defeated.bind(team_b))
 	
-	# Configure idle timer
-	idle_timer.timeout.connect(_on_idle_timer_timeout)
-	idle_timer.wait_time = 3.0
+	# Configure idle timer (Currently Disabled by Request)
+	# idle_timer.timeout.connect(_on_idle_timer_timeout)
+	# idle_timer.wait_time = 3.0
 	
 	# Start battle after brief delay
 	await get_tree().create_timer(0.5).timeout
@@ -67,10 +67,10 @@ func _input(event: InputEvent) -> void:
 	# Handle target cycling in TARGET_SELECTION state
 	if current_state == BattleState.TARGET_SELECTION:
 		if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):
-			cycle_target(1)
+			cycle_target(-1) # Go previous
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_up"):
-			cycle_target(-1)
+			cycle_target(1) # Go next
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("ui_accept"):
 			confirm_target()
@@ -148,10 +148,14 @@ func _turn_start_state() -> void:
 	
 	print("[BattleController] Turn: %s" % current_character.character_name)
 	
+	# Announce Turn HUD
+	if battle_ui and battle_ui.has_method("announce_turn"):
+		battle_ui.announce_turn(current_character.is_player_controlled)
+	
 	# Focus camera on current character
 	var idle_marker = current_character.get_camera_marker("IdleMarker")
 	if idle_marker:
-		camera_rig.move_to_marker(idle_marker, 1.0)
+		camera_rig.snap_to_marker(idle_marker)
 	
 	# Play idle animation
 	current_character.play_animation("idle")
@@ -171,14 +175,14 @@ func _action_selection_state() -> void:
 	if battle_ui:
 		battle_ui.show_action_menu(current_character)
 	
-	# Reset idle timer
-	idle_timer.start()
+	# Reset idle timer (Disabled)
+	# idle_timer.start()
 
 ## TARGET_SELECTION state - Select target
 func _target_selection_state() -> void:
 	print("[BattleController] Target selection...")
 	
-	idle_timer.stop()
+	# idle_timer.stop()
 	
 	# Determine valid targets based on action
 	match selected_action:
@@ -237,7 +241,7 @@ func _post_action_state() -> void:
 				# Focus camera on affected character
 				var hurt_marker = character.get_camera_marker("HurtMarker")
 				if hurt_marker:
-					camera_rig.move_to_marker(hurt_marker, 0.5)
+					camera_rig.snap_to_marker(hurt_marker)
 				
 				await get_tree().create_timer(0.8).timeout
 	
@@ -272,7 +276,7 @@ func _end_battle_state() -> void:
 	# Focus on winning team
 	var victory_marker = winning_team.get_team_marker("VictoryMarker")
 	if victory_marker:
-		camera_rig.move_to_marker(victory_marker, 2.0)
+		camera_rig.snap_to_marker(victory_marker)
 	
 	# Play victory animations
 	for character in winning_team.get_alive_members():
@@ -311,21 +315,24 @@ func calculate_damage(attacker: Character, target: Character) -> int:
 
 ## Execute attack action
 func _execute_attack() -> void:
-	# Move camera to attacker
+	# Snap camera to attacker marker
 	var attack_marker = current_character.get_camera_marker("AttackMarker")
 	if attack_marker:
-		camera_rig.move_to_marker(attack_marker, 0.8)
+		camera_rig.snap_to_marker(attack_marker)
 	
-	# Play attack animation
-	current_character.play_animation("attack")
-	await get_tree().create_timer(0.5).timeout
+	# Play attack animation (e.g. "attack-kick-left")
+	current_character.play_animation("attack-kick-left")
+	await current_character.animation_finished
 	
-	# Move camera to target
+	# Snap camera to target hurt marker
 	var hurt_marker = selected_target.get_camera_marker("HurtMarker")
 	if hurt_marker:
-		camera_rig.move_to_marker(hurt_marker, 0.6)
+		camera_rig.snap_to_marker(hurt_marker)
 	
-	# Calculate and apply damage
+	# Delay 0.5s before taking action logic
+	await get_tree().create_timer(0.5).timeout
+	
+	# Calculate damage, apply it, and play hurt animation
 	var damage = calculate_damage(current_character, selected_target)
 	selected_target.take_damage(damage)
 	
@@ -381,10 +388,21 @@ func cycle_target(direction: int) -> void:
 func _update_target_camera() -> void:
 	if target_index >= 0 and target_index < potential_targets.size():
 		var target = potential_targets[target_index]
-		var idle_marker = target.get_camera_marker("IdleMarker")
 		
-		if idle_marker:
-			camera_rig.move_to_marker(idle_marker, 0.4)
+		# Persona/SMT Style Target Selection
+		# Position camera behind the CURRENT character slightly right and up
+		var cam_offset = Vector3(1.5, 2.5, 3.5) # slightly to the right (x>0), up (y>0), behind (z>0)
+		var cam_pos = current_character.global_transform.translated_local(cam_offset).origin
+		
+		var target_look_pos = target.global_position + Vector3(0, 1.2, 0)
+		
+		# Calculate transform looking at the target from behind the character
+		var dir = (target_look_pos - cam_pos).normalized()
+		var target_basis = Basis.looking_at(dir, Vector3.UP)
+		var new_transform = Transform3D(target_basis, cam_pos)
+		
+		# Always tween for targeting selection, spinning is fixed via quaternion
+		camera_rig.move_to_transform(new_transform, 0.4)
 		
 		if battle_ui:
 			battle_ui.show_target_marker(target)
@@ -397,7 +415,7 @@ func confirm_target() -> void:
 
 ## Handle action selection from UI
 func _on_action_selected(action_name: String) -> void:
-	idle_timer.stop()
+	# idle_timer.stop()
 	selected_action = action_name
 	
 	match action_name:
@@ -427,7 +445,7 @@ func _on_idle_timer_timeout() -> void:
 	# Return camera to wide view
 	var wide_marker = team_a.get_team_marker("WideMarker")
 	if wide_marker:
-		camera_rig.move_to_marker(wide_marker, 1.5)
+		camera_rig.snap_to_marker(wide_marker)
 
 ## Create test teams (placeholder)
 func _create_test_teams() -> void:
